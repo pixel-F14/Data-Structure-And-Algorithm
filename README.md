@@ -1,8 +1,9 @@
+[README-DataStructureAndAlgorithm.md](https://github.com/user-attachments/files/35567579/README-DataStructureAndAlgorithm.md)
 # Data Structures and Algorithms (Java)
 
 Hand-written implementations of classic data structures in plain Java, built for a **Data Structures and Algorithms** university course. Everything is written from scratch so the focus stays on how each structure works internally.
 
-> **Status:** work in progress. The repository currently contains **linked lists** (singly and doubly linked). More structures and algorithms will be added as the course continues.
+> **Status:** work in progress. The repository currently contains **linked lists** (singly and doubly linked) and a **queue**. More structures and algorithms will be added as the course continues.
 
 ---
 
@@ -13,6 +14,7 @@ Hand-written implementations of classic data structures in plain Java, built for
 - [Requirements and how to compile](#requirements-and-how-to-compile)
 - [Singly Linked List](#singly-linked-list)
 - [Doubly Linked List](#doubly-linked-list)
+- [Queue](#queue)
 - [Complexity summary](#complexity-summary)
 - [Usage example](#usage-example)
 - [Known issues](#known-issues)
@@ -26,6 +28,7 @@ Hand-written implementations of classic data structures in plain Java, built for
 |---|---|---|
 | Singly linked list | `LinkedList.LinkedList` | Nodes linked in one direction, with `head` and `tail` pointers |
 | Doubly linked list | `LinkedList.LinkedList2way` | Nodes linked in both directions, so traversal can also go backward |
+| Queue | `Queue.Queue` | FIFO (first in, first out), backed by a fixed-size array |
 | Stack (helper) | `Stack.Stack` | A small LIFO stack, used internally by `LinkedList.reverseList()` |
 
 ## Project structure
@@ -35,6 +38,8 @@ src/
 |-- LinkedList/
 |   |-- LinkedList.java        # singly linked list
 |   `-- LinkedList2way.java    # doubly linked list
+|-- Queue/
+|   `-- Queue.java             # array-based queue
 `-- Stack/
     `-- Stack.java             # helper stack (required by LinkedList.reverseList)
 ```
@@ -86,6 +91,19 @@ A linked list stores elements in separate **nodes** instead of one block of memo
 | `printList()` | Forward traversal |
 | `printReverse()` | Backward traversal from the tail, without modifying the list |
 
+## Queue
+
+A queue works like a line of people: the first element added is the first one removed (**FIFO**, first in, first out). `Queue.Queue` stores its elements in a fixed-size `Object[]`. The field `first` points to the next element that will leave, and `last` points to the next free slot. When `first == last` the queue is empty, and when `last` reaches the array length it is full.
+
+| Method | Description |
+|---|---|
+| `Queue(int capacity)` | Creates a queue that can accept `capacity` elements |
+| `enqueue(value)` | Adds an element at the end. Throws `IllegalStateException("queue is full")` when there is no space left |
+| `dequeue()` | Removes and returns the first element. Throws `IllegalStateException("queue is empty")` on an empty queue |
+| `pick()` | Returns the first element without removing it (what many textbooks call `peek`). Throws on an empty queue |
+
+All three operations run in O(1) time.
+
 ## Complexity summary
 
 | Operation | Singly list | Doubly list |
@@ -95,6 +113,8 @@ A linked list stores elements in separate **nodes** instead of one block of memo
 | Delete by value | O(n) | O(n) to find, O(1) to unlink |
 | Search | O(n) | O(n) |
 | Reverse | O(n) time, O(n) extra space (uses a stack) | Printing backward is O(n) with no extra space |
+
+Queue operations (`enqueue`, `dequeue`, `pick`) are all O(1).
 
 ## Usage example
 
@@ -125,14 +145,16 @@ public class Demo {
 This is a learning project. These behaviors were checked by compiling and running the code:
 
 - **Both lists break if you delete every element.** `head` and `tail` become `null`, and the next `insertEnd` throws a `NullPointerException`. There is also no constructor for an empty list.
+- **`Queue` never reuses freed slots.** `first` and `last` only move forward, so after `capacity` total `enqueue` calls the queue reports "full" even if every element was already removed. A circular queue solves this by wrapping the indexes around with modulo.
 - **`printReverse()` on the singly linked list changes the list temporarily** (it reverses and then re-reverses), so it is not safe if another thread reads the list at the same time.
-- Elements are stored as `Object`, so there is no compile-time type safety.
+- Elements in the lists and the queue are stored as `Object`, so there is no compile-time type safety. `Queue` also has no `size()` method.
 - No unit tests yet.
 
 ## Roadmap
 
 - [ ] Stack (full implementation and documentation)
-- [ ] Queue and circular queue
+- [x] Queue (simple array-based)
+- [ ] Circular queue
 - [ ] Infix to postfix conversion and evaluation
 - [ ] Fix the known issues and add JUnit tests
 - [ ] Make the classes generic (`LinkedList<T>`) and add `size()` and an `Iterator`
