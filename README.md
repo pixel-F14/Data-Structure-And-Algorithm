@@ -1,161 +1,226 @@
-[README-DataStructureAndAlgorithm.md](https://github.com/user-attachments/files/35567579/README-DataStructureAndAlgorithm.md)
-# Data Structures and Algorithms (Java)
+[README-DataStructureAndAlgorithm.md](https://github.com/user-attachments/files/35610539/README-DataStructureAndAlgorithm.md)
+# Linked Lists in Java
 
-Hand-written implementations of classic data structures in plain Java, built for a **Data Structures and Algorithms** university course. Everything is written from scratch so the focus stays on how each structure works internally.
+A small, from-scratch Java project containing implementations of two fundamental linked-list data structures:
 
-> **Status:** work in progress. The repository currently contains **linked lists** (singly and doubly linked) and a **queue**. More structures and algorithms will be added as the course continues.
+- **Singly linked list** — each node points to the next node.
+- **Doubly linked list** — each node points to both the next and previous nodes.
+
+The project is intended for learning and practicing data structures and algorithms. It focuses on how nodes are connected and how common operations update those connections.
+
+> **Status:** Work in progress. This README documents the two linked-list implementations currently provided.
 
 ---
 
 ## Table of Contents
 
-- [What is inside](#what-is-inside)
-- [Project structure](#project-structure)
-- [Requirements and how to compile](#requirements-and-how-to-compile)
+- [Project Structure](#project-structure)
+- [Requirements](#requirements)
 - [Singly Linked List](#singly-linked-list)
 - [Doubly Linked List](#doubly-linked-list)
-- [Queue](#queue)
-- [Complexity summary](#complexity-summary)
-- [Usage example](#usage-example)
-- [Known issues](#known-issues)
-- [Roadmap](#roadmap)
+- [Complexity Summary](#complexity-summary)
+- [Usage Example](#usage-example)
+- [Notes and Limitations](#notes-and-limitations)
+- [Possible Improvements](#possible-improvements)
 
 ---
 
-## What is inside
+## Project Structure
 
-| Structure | Class | Idea |
-|---|---|---|
-| Singly linked list | `LinkedList.LinkedList` | Nodes linked in one direction, with `head` and `tail` pointers |
-| Doubly linked list | `LinkedList.LinkedList2way` | Nodes linked in both directions, so traversal can also go backward |
-| Queue | `Queue.Queue` | FIFO (first in, first out), backed by a fixed-size array |
-| Stack (helper) | `Stack.Stack` | A small LIFO stack, used internally by `LinkedList.reverseList()` |
-
-## Project structure
-
-```
+```text
 src/
-|-- LinkedList/
-|   |-- LinkedList.java        # singly linked list
-|   `-- LinkedList2way.java    # doubly linked list
-|-- Queue/
-|   `-- Queue.java             # array-based queue
-`-- Stack/
-    `-- Stack.java             # helper stack (required by LinkedList.reverseList)
+└── LinkedList/
+    ├── LinkedList.java       # Singly linked list
+    └── LinkedList2way.java   # Doubly linked list
 ```
 
-Each folder is a Java package with the same name. `Stack.java` is included only because the singly linked list depends on it for reversing; it will get its own full section when stacks are added.
+Both classes belong to the `LinkedList` Java package.
 
-## Requirements and how to compile
+---
 
-- **JDK 21 or newer.** `Stack.java` uses `ArrayList.removeLast()` and `getLast()`, which were added in Java 21.
-- The project has no `main` method. It is a library of data structures, so you use it from your own class or from tests.
+## Requirements
 
-Compile from the project root:
+- **JDK:** A standard Java Development Kit.
+- `LinkedList.java` imports `Stack.Stack` and uses that stack in `reverseList()`. To compile and use the singly linked-list class as it is currently written, the corresponding `Stack` package and `Stack` class must also be available in the project.
+- `LinkedList2way.java` has no dependency on the stack implementation.
 
-```bash
-# Linux / macOS
-javac -d out src/*/*.java
+These classes do not include a `main` method. They are data-structure implementations intended to be used from another Java class or from tests.
 
-# Windows (cmd)
-dir /s /b src\*.java > sources.txt
-javac -d out @sources.txt
-```
-
-You can also open the `src` folder in IntelliJ IDEA and mark it as the sources root.
+---
 
 ## Singly Linked List
 
-A linked list stores elements in separate **nodes** instead of one block of memory. Each node holds its data and a reference to the next node, so inserting or removing does not require shifting other elements, but reaching the n-th element means walking through the list. `LinkedList.LinkedList` keeps both a `head` and a `tail` reference, so adding at either end is quick. The `Node` class is private and hidden from users.
+The `LinkedList.LinkedList` class stores each element in a node containing:
+
+- `data` — the value stored in the node.
+- `next` — a reference to the next node.
+
+The list maintains two references:
+
+- `head` — the first node.
+- `tail` — the last node.
+
+Keeping a `tail` reference allows insertion at the end without traversing the entire list. The internal `Node` class is private, so callers work with the list through its public methods.
+
+### Constructors
+
+| Constructor | Description |
+|---|---|
+| `LinkedList()` | Creates an empty list. |
+| `LinkedList(Object data)` | Creates a list containing one node with the given value. |
+
+### Methods
 
 | Method | Description |
 |---|---|
-| `LinkedList(Object data)` | Creates a list that starts with one node |
-| `insertEnd(value)` | Appends a node at the end (uses `tail`, so no traversal is needed) |
-| `insertBeginning(value)` | Adds a node before the current head |
-| `deleteNode(value)` | Removes the first node equal to `value` (uses `Objects.equals`, so `null` values work too). Returns `true` if something was removed |
-| `searchNode(value)` | Returns `true` if the value exists in the list |
-| `printList()` | Prints every element from first to last |
-| `printReverse()` | Reverses the list, prints it, then reverses it back |
-| `reverseList()` | Reverses the list in place by pushing all nodes onto a stack and relinking them in pop order |
+| `insertEnd(Object value)` | Adds a new node at the end of the list. |
+| `insertBeginning(Object value)` | Adds a new node at the beginning of the list. |
+| `deleteNode(Object value)` | Removes the first node whose value matches the given value. Returns `true` if a node was removed; otherwise, returns `false`. |
+| `searchNode(Object value)` | Checks whether a node containing the given value exists. Returns a boolean. |
+| `printList()` | Prints the values from the head to the tail, one per line. |
+| `reverseList()` | Reverses the node links in place by pushing the nodes onto a stack and relinking them in pop order. |
+| `printReverse()` | Calls `reverseList()`, prints the list, and reverses it again to restore its original order. |
+
+`deleteNode` and `searchNode` compare values with `Objects.equals`, so `null` values can be compared safely.
+
+### How the singly linked list works
+
+For example, after inserting `A`, `B`, and `C` in that order, the links look like this:
+
+```text
+head                         tail
+  |                            |
+  v                            v
+[A | next] -> [B | next] -> [C | null]
+```
+
+Each node only knows about the next node. Moving backward is therefore not directly supported by the node structure.
+
+---
 
 ## Doubly Linked List
 
-`LinkedList.LinkedList2way` adds a `previous` reference to every node. That costs a little more memory per node, but it lets you walk backward from the tail and unlink a node without tracking the node before it.
+The `LinkedList.LinkedList2way` class stores each element in a node containing:
+
+- `data` — the value stored in the node.
+- `next` — a reference to the next node.
+- `previous` — a reference to the previous node.
+
+Like the singly linked list, it maintains `head` and `tail` references. The additional `previous` reference uses more memory per node, but it allows traversal in both directions and makes it possible to unlink a known node by updating its neighboring links.
+
+### Constructors
+
+| Constructor | Description |
+|---|---|
+| `LinkedList2way()` | Creates an empty list. |
+| `LinkedList2way(Object value)` | Creates a list containing one node with the given value. |
+
+### Methods
 
 | Method | Description |
 |---|---|
-| `LinkedList2way(Object value)` | Creates a list that starts with one node |
-| `insertEnd(value)` / `insertBeginning(value)` | Constant-time insertion at either end |
-| `deleteNode(value)` | Finds the first matching node, then unlinks it and updates `head` or `tail` when needed. Returns `true` on success |
-| `printList()` | Forward traversal |
-| `printReverse()` | Backward traversal from the tail, without modifying the list |
+| `insertEnd(Object value)` | Adds a new node at the end and connects its `previous` reference to the old tail. |
+| `insertBeginning(Object value)` | Adds a new node at the beginning and updates the old head's `previous` reference. |
+| `deleteNode(Object value)` | Finds and removes the first matching node. Returns `true` if a node was removed; otherwise, returns `false`. |
+| `printList()` | Prints the values from head to tail, one per line. |
+| `printReverse()` | Prints the values from tail to head without changing the list. |
 
-## Queue
+The internal `Node2Way` class is private. The `searchNode` method is also private and is used internally by `deleteNode`.
 
-A queue works like a line of people: the first element added is the first one removed (**FIFO**, first in, first out). `Queue.Queue` stores its elements in a fixed-size `Object[]`. The field `first` points to the next element that will leave, and `last` points to the next free slot. When `first == last` the queue is empty, and when `last` reaches the array length it is full.
+Values are compared using `Objects.equals`, which also supports comparison with `null`.
 
-| Method | Description |
-|---|---|
-| `Queue(int capacity)` | Creates a queue that can accept `capacity` elements |
-| `enqueue(value)` | Adds an element at the end. Throws `IllegalStateException("queue is full")` when there is no space left |
-| `dequeue()` | Removes and returns the first element. Throws `IllegalStateException("queue is empty")` on an empty queue |
-| `pick()` | Returns the first element without removing it (what many textbooks call `peek`). Throws on an empty queue |
+### How the doubly linked list works
 
-All three operations run in O(1) time.
+For example, a list containing `A`, `B`, and `C` has links in both directions:
 
-## Complexity summary
+```text
+head                                      tail
+ |                                          |
+ v                                          v
+null <- [A] <-> [B] <-> [C] -> null
+```
 
-| Operation | Singly list | Doubly list |
-|---|---|---|
-| Insert at end | O(1) | O(1) |
+The `next` references support forward traversal, while the `previous` references support backward traversal.
+
+---
+
+## Complexity Summary
+
+Let **n** be the number of nodes in the list.
+
+| Operation | Singly Linked List | Doubly Linked List |
+|---|---:|---:|
 | Insert at beginning | O(1) | O(1) |
-| Delete by value | O(n) | O(n) to find, O(1) to unlink |
-| Search | O(n) | O(n) |
-| Reverse | O(n) time, O(n) extra space (uses a stack) | Printing backward is O(n) with no extra space |
+| Insert at end | O(1) | O(1) |
+| Search by value | O(n) | O(n) |
+| Delete by value | O(n) | O(n) to find the node; O(1) to unlink it once found |
+| Print from beginning to end | O(n) | O(n) |
+| Print in reverse order | O(n) time and O(n) extra space; temporarily changes the links | O(n) time and O(1) extra space; traverses from `tail` using `previous` |
+| Reverse the list | O(n) time and O(n) extra space, using a stack | Not implemented |
 
-Queue operations (`enqueue`, `dequeue`, `pick`) are all O(1).
+The insertion methods are O(1) because both implementations maintain a `tail` reference.
 
-## Usage example
+---
+
+## Usage Example
+
+The following example demonstrates the public operations of both classes:
 
 ```java
 import LinkedList.LinkedList;
 import LinkedList.LinkedList2way;
 
-public class Demo {
+public class Main {
     public static void main(String[] args) {
-        LinkedList list = new LinkedList("B");
+        // Singly linked list
+        LinkedList list = new LinkedList();
+
+        list.insertEnd("B");
         list.insertBeginning("A");
         list.insertEnd("C");
-        list.printList();        // A B C (one per line)
-        list.reverseList();
-        list.printList();        // C B A
-        list.deleteNode("B");    // returns true
 
-        LinkedList2way two = new LinkedList2way(1);
-        two.insertEnd(2);
-        two.insertEnd(3);
-        two.printReverse();      // 3 2 1
+        list.printList();          // A, B, C (one per line)
+        System.out.println(list.searchNode("B")); // true
+
+        list.deleteNode("B");
+        list.printList();          // A, C
+
+        list.reverseList();
+        list.printList();          // C, A
+
+        // Doubly linked list
+        LinkedList2way twoWayList = new LinkedList2way(1);
+
+        twoWayList.insertEnd(2);
+        twoWayList.insertEnd(3);
+        twoWayList.insertBeginning(0);
+
+        twoWayList.printList();    // 0, 1, 2, 3 (one per line)
+        twoWayList.printReverse(); // 3, 2, 1, 0 (one per line)
+
+        twoWayList.deleteNode(2);
+        twoWayList.printList();    // 0, 1, 3
     }
 }
 ```
 
-## Known issues
+---
 
-This is a learning project. These behaviors were checked by compiling and running the code:
+## Notes and Limitations
 
-- **Both lists break if you delete every element.** `head` and `tail` become `null`, and the next `insertEnd` throws a `NullPointerException`. There is also no constructor for an empty list.
-- **`Queue` never reuses freed slots.** `first` and `last` only move forward, so after `capacity` total `enqueue` calls the queue reports "full" even if every element was already removed. A circular queue solves this by wrapping the indexes around with modulo.
-- **`printReverse()` on the singly linked list changes the list temporarily** (it reverses and then re-reverses), so it is not safe if another thread reads the list at the same time.
-- Elements in the lists and the queue are stored as `Object`, so there is no compile-time type safety. `Queue` also has no `size()` method.
-- No unit tests yet.
+- Both implementations store values as `Object`. This allows different object types to be stored, but does not provide compile-time type safety.
+- The singly linked list's `reverseList()` depends on the separate `Stack.Stack` implementation. That stack source file must be included in the project for the class to compile.
+- The singly linked list's `printReverse()` temporarily reverses the list, prints it, and reverses it back. It does not use a backward pointer because singly linked nodes only point forward.
+- The doubly linked list's `printReverse()` starts at `tail` and follows `previous` references. It does not modify the list.
+- Neither class currently provides a `size()` method, an iterator, or indexed access.
+- No unit tests are included in the files documented here.
 
-## Roadmap
+---
 
-- [ ] Stack (full implementation and documentation)
-- [x] Queue (simple array-based)
-- [ ] Circular queue
-- [ ] Infix to postfix conversion and evaluation
-- [ ] Fix the known issues and add JUnit tests
-- [ ] Make the classes generic (`LinkedList<T>`) and add `size()` and an `Iterator`
-- [ ] Binary search tree, heap, hash table, sorting and searching algorithms, graph traversals
+## Possible Improvements
+
+- Make the implementations generic, for example `LinkedList<T>` and `LinkedList2way<T>`.
+- Add a `size()` method and an iterator.
+- Add unit tests for empty lists, single-node lists, duplicate values, `null` values, and deletion at the head or tail.
+- Add a stack implementation and document it separately.
+- Add additional data structures and algorithms as the project develops.
