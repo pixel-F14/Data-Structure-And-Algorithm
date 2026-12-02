@@ -139,7 +139,7 @@ public class LinkedList {
         if (this.head == null){
             return;
         }
-        Stack list = new Stack();
+        Stack<Node> list = new Stack<>();
         Node current = this.head;
         while(current != null){
 
