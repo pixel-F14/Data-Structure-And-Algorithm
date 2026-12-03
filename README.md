@@ -1,9 +1,9 @@
-[README-DataStructureAndAlgorithm.md](https://github.com/user-attachments/files/35746067/README-DataStructureAndAlgorithm.md)
+[Uploading README-DataStructureAndAlgorithm.md…]()
 # Data Structures and Algorithms (Java)
 
-Hand-written implementations of classic data structures in plain Java, built for a **Data Structures and Algorithms** university course. Everything is written from scratch so the focus stays on how each structure works internally.
+Hand-written implementations of classic data structures and algorithms in plain Java, built for a **Data Structures and Algorithms** university course. Everything is written from scratch so the focus stays on how each structure works internally.
 
-> **Status:** work in progress. The repository currently contains **linked lists** (singly and doubly linked), a **stack**, a **queue**, and an **infix to postfix converter**. More structures and algorithms will be added as the course continues.
+> **Status:** work in progress. The repository currently contains **generic linked lists** (singly and doubly linked), a **stack**, a **queue**, an **infix to postfix converter**, and the **Tower of Hanoi** solver. More structures and algorithms will be added as the course continues.
 
 ---
 
@@ -17,6 +17,7 @@ Hand-written implementations of classic data structures in plain Java, built for
 - [Stack](#stack)
 - [Queue](#queue)
 - [Infix to Postfix](#infix-to-postfix)
+- [Tower of Hanoi](#tower-of-hanoi)
 - [Complexity summary](#complexity-summary)
 - [Usage example](#usage-example)
 - [Known issues](#known-issues)
@@ -26,29 +27,32 @@ Hand-written implementations of classic data structures in plain Java, built for
 
 ## What is inside
 
-| Structure | Class | Idea |
+| Structure / algorithm | Class | Idea |
 |---|---|---|
-| Singly linked list | `LinkedList.LinkedList` | Nodes linked in one direction, with `head` and `tail` pointers |
-| Doubly linked list | `LinkedList.LinkedList2way` | Nodes linked in both directions, so traversal can also go backward |
-| Stack | `Stack.Stack<T>` | LIFO (last in, first out), generic, backed by an `ArrayList` |
+| Singly linked list | `LinkedList.LinkedList<T>` | Nodes linked in one direction, with `head` and `tail` pointers |
+| Doubly linked list | `LinkedList.LinkedList2way<T>` | Nodes linked in both directions, so traversal can also go backward |
+| Stack | `Stack.Stack<T>` | LIFO (last in, first out), backed by an `ArrayList` |
 | Queue | `Queue.Queue` | FIFO (first in, first out), backed by a fixed-size array |
 | Expression converter | `Stack.InfixToPostfix` | Converts infix expressions to postfix and evaluates them using a stack |
+| Tower of Hanoi | `SortAlgorithm.HanoiTower` | Recursive puzzle solver that moves discs between three stacks |
 
 ## Project structure
 
 ```
 src/
 |-- LinkedList/
-|   |-- LinkedList.java        # singly linked list
-|   `-- LinkedList2way.java    # doubly linked list
+|   |-- LinkedList.java        # generic singly linked list
+|   `-- LinkedList2way.java    # generic doubly linked list
 |-- Queue/
 |   `-- Queue.java             # array-based queue
+|-- SortAlgorithm/
+|   `-- HanoiTower.java        # Tower of Hanoi solver
 `-- Stack/
     |-- Stack.java             # generic stack
     `-- InfixToPostfix.java    # infix -> postfix conversion and evaluation
 ```
 
-Each folder is a Java package with the same name. The singly linked list uses `Stack` to reverse itself, and `InfixToPostfix` uses it to hold operators and operands.
+Each folder is a Java package with the same name. The singly linked list uses `Stack` to reverse itself, `InfixToPostfix` uses it to hold operators and operands, and `HanoiTower` uses three stacks as the three pegs.
 
 ## Requirements and how to compile
 
@@ -66,16 +70,16 @@ dir /s /b src\*.java > sources.txt
 javac -d out @sources.txt
 ```
 
-You can also open the `src` folder in IntelliJ IDEA and mark it as the sources root. The compiler prints a note about "unchecked or unsafe operations"; this is explained in [Known issues](#known-issues) and does not stop the build.
+You can also open the `src` folder in IntelliJ IDEA and mark it as the sources root.
 
 ## Singly Linked List
 
-A linked list stores elements in separate **nodes** instead of one block of memory. Each node holds its data and a reference to the next node, so inserting or removing does not require shifting other elements, but reaching the n-th element means walking through the list. `LinkedList.LinkedList` keeps both a `head` and a `tail` reference, so adding at either end is quick. The `Node` class is private and hidden from users.
+A linked list stores elements in separate **nodes** instead of one block of memory. Each node holds its data and a reference to the next node, so inserting or removing does not require shifting other elements, but reaching the n-th element means walking through the list. `LinkedList.LinkedList<T>` is **generic**: a `LinkedList<String>` holds only strings and the compiler checks it. It keeps both a `head` and a `tail` reference, so adding at either end is quick. The `Node` class is private and hidden from users.
 
 | Method | Description |
 |---|---|
 | `LinkedList()` | Creates an empty list |
-| `LinkedList(Object data)` | Creates a list that starts with one node |
+| `LinkedList(T data)` | Creates a list that starts with one node |
 | `insertEnd(value)` | Appends a node at the end (uses `tail`, so no traversal is needed) |
 | `insertBeginning(value)` | Adds a node before the current head |
 | `deleteNode(value)` | Removes the first node equal to `value` (uses `Objects.equals`, so `null` values work too). Returns `true` if something was removed |
@@ -88,12 +92,12 @@ Both inserting methods and `deleteNode` handle the empty-list case, so you can d
 
 ## Doubly Linked List
 
-`LinkedList.LinkedList2way` adds a `previous` reference to every node. That costs a little more memory per node, but it lets you walk backward from the tail and unlink a node without tracking the node before it.
+`LinkedList.LinkedList2way<T>` adds a `previous` reference to every node. That costs a little more memory per node, but it lets you walk backward from the tail and unlink a node without tracking the node before it.
 
 | Method | Description |
 |---|---|
 | `LinkedList2way()` | Creates an empty list |
-| `LinkedList2way(Object value)` | Creates a list that starts with one node |
+| `LinkedList2way(T value)` | Creates a list that starts with one node |
 | `insertEnd(value)` / `insertBeginning(value)` | Constant-time insertion at either end, including into an empty list |
 | `deleteNode(value)` | Finds the first matching node, then unlinks it and updates `head` or `tail` when needed. Returns `true` on success |
 | `printList()` | Forward traversal |
@@ -101,7 +105,7 @@ Both inserting methods and `deleteNode` handle the empty-list case, so you can d
 
 ## Stack
 
-A stack works like a pile of plates: you can only add or remove at the top, so the last element added is the first one removed (**LIFO**, last in, first out). `Stack.Stack<T>` is generic, so a `Stack<Integer>` only accepts integers and the compiler checks it. The end of the internal `ArrayList` is the top of the stack.
+A stack works like a pile of plates: you can only add or remove at the top, so the last element added is the first one removed (**LIFO**, last in, first out). `Stack.Stack<T>` is generic, so a `Stack<Integer>` only accepts integers. The end of the internal `ArrayList` is the top of the stack.
 
 | Method | Description |
 |---|---|
@@ -129,10 +133,29 @@ People write math in **infix** form (`2+3*4`), where the operator sits between i
 |---|---|
 | `precedence(char)` | Returns the priority of an operator: `2` for `*` and `/`, `1` for `+` and `-`, `-1` for anything else |
 | `isOperator(char)` | Tells whether a character is an operator |
-| `toPostfix(String infix)` | Converts an infix expression to postfix. Accepts letters, digits, `+ - * /`, and parentheses. Throws `IllegalArgumentException` for an empty expression, an invalid character, or unclosed `(` |
+| `toPostfix(String infix)` | Converts an infix expression to postfix. Accepts letters, digits, `+ - * /`, and parentheses. Throws `IllegalArgumentException` for an empty expression, an invalid character, or an unclosed `(` |
 | `calculate(String infix)` | Converts the expression to postfix, evaluates it with a stack, and returns the integer result |
 
-How the conversion works: operands go straight to the output; an operator waits on the stack until an operator of higher priority no longer stands above it; `(` is pushed and `)` pops operators back to the matching `(`. All methods are package-private (no `public`), so they are called from code inside the `Stack` package, for example a test class placed there.
+How the conversion works: operands go straight to the output; an operator waits on the stack until no operator of higher or equal priority stands above it; `(` is pushed and `)` pops operators back to the matching `(`. All methods are package-private (no `public`), so they are called from code inside the `Stack` package, for example a test class placed there.
+
+## Tower of Hanoi
+
+The Tower of Hanoi is a classic puzzle with three pegs and a pile of discs of different sizes, stacked with the largest at the bottom. The goal is to move the whole pile to another peg, moving one disc at a time and never placing a larger disc on a smaller one. It is the standard example of **recursion** (a method that solves a problem by calling itself on a smaller version of the same problem).
+
+`SortAlgorithm.HanoiTower.solve(discs, source, destination, auxiliary)` uses three `Stack<Integer>` objects as the three pegs, where a bigger number means a bigger disc. To move `n` discs from the source to the destination:
+
+1. Move the top `n - 1` discs from the source to the auxiliary peg (a recursive call).
+2. Move the largest disc from the source to the destination.
+3. Move the `n - 1` discs from the auxiliary peg onto the destination (another recursive call).
+
+The recursion stops at the **base case**: with one disc, it is moved directly. The puzzle takes exactly `2^n - 1` moves, so the running time grows exponentially.
+
+| Parameter | Meaning |
+|---|---|
+| `discs` | How many discs to move from the top of the source stack |
+| `source` | The stack holding the discs, largest at the bottom. It must not be empty |
+| `destination` | The stack the discs are moved onto |
+| `auxiliary` | The spare stack used as a helper |
 
 ## Complexity summary
 
@@ -145,7 +168,7 @@ How the conversion works: operands go straight to the output; an operator waits 
 | Search | O(n) | O(n) | n/a | n/a |
 | Reverse | O(n) time, O(n) extra space (uses a stack) | Printing backward is O(n) with no extra space | n/a | n/a |
 
-`toPostfix` and `calculate` run in O(n) for an expression of length n.
+`toPostfix` and `calculate` run in O(n) for an expression of length n. `HanoiTower.solve` makes `2^n - 1` moves, so it runs in O(2^n) time and uses O(n) space for the recursion.
 
 ## Usage example
 
@@ -153,11 +176,12 @@ How the conversion works: operands go straight to the output; an operator waits 
 import LinkedList.LinkedList;
 import LinkedList.LinkedList2way;
 import Queue.Queue;
+import SortAlgorithm.HanoiTower;
 import Stack.Stack;
 
 public class Demo {
     public static void main(String[] args) {
-        LinkedList list = new LinkedList();   // empty list
+        LinkedList<String> list = new LinkedList<>();   // empty list
         list.insertEnd("B");
         list.insertBeginning("A");
         list.insertEnd("C");
@@ -166,7 +190,7 @@ public class Demo {
         list.printList();        // C B A
         list.deleteNode("B");    // returns true
 
-        LinkedList2way two = new LinkedList2way(1);
+        LinkedList2way<Integer> two = new LinkedList2way<>(1);
         two.insertEnd(2);
         two.insertEnd(3);
         two.printReverse();      // 3 2 1
@@ -180,6 +204,14 @@ public class Demo {
         queue.enqueue("x");
         queue.enqueue("y");
         System.out.println(queue.dequeue()); // x
+
+        // Tower of Hanoi with 3 discs: move them from peg a to peg c
+        Stack<Integer> a = new Stack<>(), b = new Stack<>(), c = new Stack<>();
+        for (int disc = 3; disc >= 1; disc--) {
+            a.push(disc);                    // 3 (largest) ends up at the bottom
+        }
+        HanoiTower.solve(3, a, c, b);
+        System.out.println(c.pop());         // 1 (smallest disc is on top)
     }
 }
 ```
@@ -188,22 +220,23 @@ public class Demo {
 
 This is a learning project. These behaviors were checked by compiling and running the code.
 
+- The folder and package for `HanoiTower` is named `SortAlgorithm`, although the Tower of Hanoi is a recursion puzzle and not a sorting algorithm. A name such as `Recursion` or `Algorithms` would describe it better.
 - A closing parenthesis without an opening one (`1+2)`) throws `NoSuchElementException` instead of the `IllegalArgumentException` used for the other input errors.
 - `calculate` supports only single-digit numbers and integer division. Letters are accepted by `toPostfix`, but `calculate` reads them as numbers (`a` becomes 10).
 - `Stack.peek()` throws `ArrayIndexOutOfBoundsException` while `Stack.pop()` throws `NoSuchElementException`, so the two behave inconsistently on an empty stack. The Javadoc of `peek()` also still says it returns `-1`, but it throws.
 - **`Queue` never reuses freed slots.** `first` and `last` only move forward, so after `capacity` total `enqueue` calls the queue reports "full" even if every element was already removed. A circular queue solves this by wrapping the indexes around with modulo.
-- `LinkedList.reverseList()` creates a `Stack` without a type argument (a raw type), which causes the compiler's "unchecked" note. It works, but `Stack<Object>` would be cleaner.
 - `printReverse()` on the singly linked list changes the list temporarily (it reverses and then re-reverses), so it is not safe if another thread reads the list at the same time.
-- The lists and the queue store `Object`, so they have no compile-time type safety, and `Queue` has no `size()` method.
+- `Queue` stores `Object` instead of a generic type and has no `size()` method.
 - No unit tests yet.
 
 ## Roadmap
 
-- [x] Singly and doubly linked lists
-- [x] Stack
+- [x] Singly and doubly linked lists (generic)
+- [x] Stack (generic)
 - [x] Queue (simple array-based)
 - [x] Infix to postfix conversion and evaluation
+- [x] Tower of Hanoi
 - [ ] Fix the known issues above and add JUnit tests
 - [ ] Circular queue
-- [ ] Make the lists and the queue generic, and add `size()` and an `Iterator`
+- [ ] Make the queue generic, and add `size()` and an `Iterator` to the structures
 - [ ] Binary search tree, heap, hash table, sorting and searching algorithms, graph traversals
